@@ -1,0 +1,137 @@
+{% extends 'block/layout.html' %}
+{% load static %}
+{% block title %}单词背诵{% endblock %}
+{% block css %}
+    <style>
+        body {
+            background-color: #7c7c7c;
+        }
+
+        h1 {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .account {
+            width: 80%;
+            border: 1px solid #000000;
+            border-radius: 5px;
+            box-shadow: 5px 5px 20px #aaa;
+
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 30px;
+            padding: 20px 40px;
+
+            background-color: #9acfea;
+        }
+
+        .bg2 {
+            background-color: #9acfea;
+        }
+
+        .center-button {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+    </style>
+
+    <style>
+        /* 手机适配样式 */
+        @media (max-width: 768px) {
+            body {
+                padding: 60px 5px 10px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+                margin-top: 5px;
+                margin-bottom: 15px;
+                padding: 0 10px;
+            }
+
+            .account {
+                width: 95%;
+                margin-top: 15px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            .container {
+                padding-left: 5px;
+                padding-right: 5px;
+            }
+
+            .panel-body {
+                padding: 15px;
+            }
+
+            .form-group {
+                margin-bottom: 15px;
+            }
+
+            .form-group label {
+                font-size: 16px;
+                margin-bottom: 8px;
+                display: block;
+            }
+
+            .form-control {
+                font-size: 16px;
+                padding: 10px 12px;
+                height: auto;
+            }
+
+            .center-button {
+                margin-top: 25px;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 280px;
+                height: 50px;
+                font-size: 18px;
+                padding: 12px;
+            }
+
+            /* 错误消息样式 */
+            span[style*="color: red"] {
+                font-size: 14px;
+                margin-top: 5px;
+                display: block;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <h1>单词背诵</h1>
+    <div class="container">
+        <div class="panel panel-default account">
+            <div class="panel-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="col-xs-12">
+                            <div class="form-group" style="position: relative;">
+                                <label>{{ field.label }}:</label>
+                                {{ field }}
+                                <span style="color: red">{{ field.errors.0 }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <div class="clearfix"></div>
+                    <div class="center-button">
+                        <button type="submit" class="btn btn-success" style="width: 200px;height: 50px;">开始背诵
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'block/layout.html' %}
+{% block title %}个人信息{% endblock %}
+
+{% block css %}
+    <style>
+        .account {
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #ffffff;
+        }
+
+        .account h2 {
+            margin-top: 0;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .msg_name {
+            font-size: 16px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .msg {
+            font-size: 18px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 手机端优化 */
+        @media (max-width: 768px) {
+            .account {
+                width: 90%;
+                margin: 10px auto;
+                padding: 20px 15px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            .account h2 {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+
+            .info-item {
+                padding: 12px 0;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .msg_name {
+                font-size: 15px;
+                margin-bottom: 5px;
+            }
+
+            .msg {
+                font-size: 16px;
+            }
+
+            .level-badge {
+                font-size: 13px;
+                padding: 3px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .account {
+                width: 95%;
+                margin: 5px auto;
+                padding: 15px 10px;
+            }
+
+            .account h2 {
+                font-size: 18px;
+            }
+
+            .info-item {
+                padding: 10px 0;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12 col-sm-8 col-sm-offset-2 col-md-6 col-md-offset-3 col-lg-4 col-lg-offset-4">
+                <div class="account">
+                    <h2>个人信息</h2>
+                    <div class="info-item">
+                        <span class="msg_name">用户名称：</span>
+                        <span class="msg">{{ name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="msg_name">用户等级：</span>
+                        <span class="level-badge msg">{{ level }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

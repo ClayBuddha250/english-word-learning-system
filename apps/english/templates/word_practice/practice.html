@@ -1,0 +1,908 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词抄写练习系统</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.min.css' %}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'img/android-chrome-512x512.png' %}">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            padding: 0;
+            position: relative;
+        }
+
+        /* 结束测试按钮样式 */
+        .end-test-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(to right, #ff6b6b, #ff4757);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .end-test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
+        }
+
+        /* 头部区域 */
+        .header {
+            background: linear-gradient(90deg, #4776E6 0%, #8E54E9 100%);
+            color: white;
+            padding: 10px 40px 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header p {
+            opacity: 0.9;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .key-hint {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        .key-hint span {
+            margin-right: 8px;
+        }
+
+        .key {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 6px;
+            padding: 3px 10px;
+            margin: 0 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            display: flex;
+            min-height: 500px;
+            padding: 0;
+        }
+
+        /* 左侧单词信息区域 */
+        .word-info {
+            flex: 1;
+            padding: 40px;
+            border-right: 1px solid #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .word-section {
+            margin-bottom: 40px;
+        }
+
+        .section-label {
+            font-size: 1rem;
+            color: #8E54E9;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .word-spelling {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .phonetic {
+            font-size: 1.5rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-style: italic;
+
+            /* 新增按钮重置样式 */
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer; /* 可选：鼠标移上去显示手型 */
+            text-align: left; /* 保持文本左对齐，和原div一致 */
+            font-family: inherit; /* 继承字体 */
+            width: 100%; /* 宽度100%，和原div一致 */
+        }
+
+        .definition {
+            font-size: 1.8rem;
+            color: #27ae60;
+            line-height: 1.5;
+            padding: 20px 0;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        /* 右侧抄写区域 */
+        .writing-area {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            background-color: #fafafa;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-label {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .writing-input {
+            width: 100%;
+            height: 60px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            font-size: 1.2rem;
+            padding: 0 20px;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            background-color: white;
+        }
+
+        .writing-input:focus {
+            border-color: #8E54E9;
+            box-shadow: 0 0 0 3px rgba(142, 84, 233, 0.1);
+            outline: none;
+        }
+
+        .input-feedback {
+            min-height: 25px;
+            margin-top: 8px;
+            font-size: 0.95rem;
+            padding-left: 5px;
+        }
+
+        .correct-feedback {
+            color: #27ae60;
+        }
+
+        .incorrect-feedback {
+            color: #e74c3c;
+        }
+
+        /* 切换按钮 */
+        .next-word-btn {
+            background: linear-gradient(to right, #4776E6, #8E54E9);
+            color: white;
+            border: none;
+            height: 60px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(142, 84, 233, 0.3);
+        }
+
+        .next-word-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(142, 84, 233, 0.4);
+        }
+
+        /* 统计数据 */
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f8f9fa;
+            border-radius: 16px;
+            padding: 25px 30px;
+            margin-top: 30px;
+        }
+
+        .stat-box {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* 提示区域 */
+        .hint-area {
+            text-align: center;
+            padding: 20px 40px 30px;
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        /* 手机适配样式 */
+        @media (max-width: 992px) {
+            body {
+                background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+                min-height: 100vh;
+                font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+                padding: 1px;
+                margin: 0;
+                /* 新增：防止页面被虚拟键盘顶起后布局错乱 */
+                position: fixed;
+                width: 100%;
+                overflow-y: auto;
+            }
+
+            .container {
+                margin: 10px;
+                border-radius: 16px;
+                /* 新增：容器自适应高度，避免遮挡 */
+                height: calc(100vh - 20px);
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+
+            /* 结束测试按钮在手机上调整位置和大小 */
+            .end-test-btn {
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                padding: 10px 20px;
+                font-size: 0.8rem;
+                z-index: 1000;
+            }
+
+            /* 头部区域调整 */
+            .header {
+                padding: 15px 20px;
+                position: relative;
+                z-index: 100;
+                /* 新增：头部固定高度，避免挤压 */
+                flex-shrink: 0;
+            }
+
+            .header p {
+                font-size: 1rem;
+                margin-bottom: 10px;
+            }
+
+            .key-hint {
+                font-size: 0.75rem;
+                padding: 6px 12px;
+            }
+
+            /* 主要内容区域调整为垂直布局 */
+            .main-content {
+                flex-direction: column;
+                /* 核心修改：让内容区域可滚动，且自适应剩余高度 */
+                flex: 1;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch; /* 优化iOS滚动体验 */
+            }
+
+            .word-info, .writing-area {
+                padding: 20px;
+                /* 新增：单词信息区域在移动端固定显示，不被挤压 */
+                flex-shrink: 0;
+            }
+
+            .word-section {
+                margin-bottom: 25px;
+            }
+
+            .word-spelling {
+                font-size: 2.5rem;
+            }
+
+            .phonetic {
+                font-size: 1.2rem;
+            }
+
+            .definition {
+                font-size: 1.4rem;
+                padding: 15px 0;
+            }
+
+            /* 右侧抄写区域调整 */
+            .writing-area {
+                padding: 20px;
+                /* 新增：抄写区域底部留空，避免被虚拟键盘遮挡 */
+                padding-bottom: 80px;
+                /* 新增：抄写区域在移动端也可滚动 */
+                flex-shrink: 0;
+            }
+
+            .input-group {
+                margin-bottom: 20px;
+            }
+
+            .writing-input {
+                height: 50px;
+                font-size: 1.1rem;
+                /* 新增：输入框聚焦时不放大，避免布局跳动 */
+                font-size: 16px !important; /* 强制16px防止iOS缩放 */
+            }
+
+            .next-word-btn {
+                height: 50px;
+                font-size: 1.1rem;
+                /* 新增：按钮固定在输入框下方，不被遮挡 */
+                position: relative;
+                z-index: 10;
+            }
+
+            /* 统计数据区域调整 */
+            .stats-container {
+                flex-direction: column;
+                padding: 15px 20px;
+                margin-top: 20px;
+                /* 新增：统计区域固定显示 */
+                flex-shrink: 0;
+            }
+
+            .stat-box {
+                margin-bottom: 15px;
+            }
+
+            .stat-value {
+                font-size: 1.8rem;
+            }
+
+            /* 提示区域调整 */
+            .hint-area {
+                padding: 15px 20px 20px;
+                font-size: 0.85rem;
+                /* 新增：提示区域固定 */
+                flex-shrink: 0;
+            }
+
+            /* 新增：移动端输入框聚焦时的特殊样式 */
+            .writing-input:focus {
+                /* 移除阴影避免遮挡 */
+                box-shadow: 0 0 0 2px rgba(142, 84, 233, 0.1);
+                /* 保证输入框在最上层 */
+                position: relative;
+                z-index: 99;
+            }
+        }
+
+        /* 针对小屏幕手机的进一步优化 */
+        @media (max-width: 480px) {
+            .word-spelling {
+                font-size: 2rem;
+            }
+
+            .phonetic {
+                font-size: 1rem;
+            }
+
+            .definition {
+                font-size: 1.2rem;
+            }
+
+            .writing-input {
+                height: 45px;
+                font-size: 1rem;
+                font-size: 16px !important; /* 强制16px */
+            }
+
+            .next-word-btn {
+                height: 45px;
+                font-size: 1rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            /* 新增：超小屏手机单词信息区域优化 */
+            .word-info {
+                padding: 15px;
+            }
+
+            .writing-area {
+                padding: 15px;
+                padding-bottom: 60px;
+            }
+        }
+
+        /* 原有样式保持不变 */
+        /* 防止移动设备上输入框缩放 */
+        @media screen and (-webkit-min-device-pixel-ratio: 0) {
+            select:focus,
+            textarea:focus,
+            input:focus {
+                font-size: 16px;
+            }
+        }
+
+        /* 虚拟键盘触发时优化 */
+        .writing-input {
+            -webkit-appearance: none;
+            -webkit-border-radius: 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 结束测试按钮 -->
+    <button class="end-test-btn" id="end-test-btn">结束测试</button>
+
+    <!-- 头部区域 -->
+    <div class="header">
+        <p>请根据左侧内容，在右侧进行抄写练习</p>
+        <div class="key-hint">
+            <span>快捷键：</span>
+            <span class="key">Enter</span> 提交答案
+            <span class="key">1</span> 切换单词
+        </div>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <div class="main-content">
+        <!-- 左侧单词信息 -->
+        <div class="word-info">
+            <div class="word-section">
+                <div class="section-label">单词拼写</div>
+                <div class="word-spelling" id="word-spelling">刷新中...</div>
+                <button class="phonetic" id="phonetic" data-audio-url="">刷新中...</button>
+            </div>
+
+            <div class="word-section">
+                <div class="section-label">单词释义</div>
+                <div class="definition" id="definition">刷新中...</div>
+            </div>
+        </div>
+
+        <!-- 右侧抄写区域 -->
+        <div class="writing-area">
+            <div class="input-group">
+                <label class="input-label">抄写单词拼写：</label>
+                <input type="text" class="writing-input" id="spelling-input" placeholder="请在此处抄写单词拼写"
+                       autofocus>
+                <div class="input-feedback" id="spelling-feedback"></div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">抄写单词释义：</label>
+                <input type="text" class="writing-input" id="definition-input" placeholder="请在此处抄写单词释义">
+                <div class="input-feedback" id="definition-feedback"></div>
+            </div>
+
+            <button type="button" class="next-word-btn" id="next-word-btn">切换下一个单词</button>
+
+            <!-- 统计数据 -->
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-value" id="current-index">刷新中...</div>
+                    <div class="stat-label">当前单词下标</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-value" id="total-words">刷新中...</div>
+                    <div class="stat-label">抽取单词范围</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示区域 -->
+    <div class="hint-area">
+        提示：输入后按回车键提交，系统会判断抄写是否正确。按"切换下一个单词"按钮或快捷键"1"可切换到下一个单词。
+    </div>
+</div>
+
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.min.js' %}"></script>
+{# 手机适应 #}
+<script>
+    // 防止移动设备上双击缩放
+    document.addEventListener('touchstart', function (event) {
+        if (event.touches.length > 1) {
+            event.preventDefault();
+        }
+    }, {passive: false});
+
+    // 防止移动设备上双指缩放
+    document.addEventListener('gesturestart', function (event) {
+        event.preventDefault();
+    });
+
+    // 防止移动设备上长按选择文本
+    document.addEventListener('contextmenu', function (event) {
+        event.preventDefault();
+    });
+
+    // 优化移动设备上的输入体验
+    document.addEventListener('DOMContentLoaded', function () {
+        const inputs = document.querySelectorAll('.writing-input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function () {
+                // 移动端聚焦时不滚动到输入框，而是保证单词信息可见
+                if (window.innerWidth <= 992) {
+                    // 移动端确保单词信息区域在视口中
+                    const wordInfo = document.querySelector('.word-info');
+                    if (wordInfo) {
+                        wordInfo.scrollIntoView({behavior: 'smooth', block: 'start'});
+                    }
+                } else {
+                    // 电脑端逻辑
+                    setTimeout(() => {
+                        this.scrollIntoView({behavior: 'smooth', block: 'center'});
+                    }, 300);
+                }
+            });
+        });
+    });
+</script>
+
+{#  播放单词音频  #}
+<script>
+    // 全局变量存储 Audio 实例（避免重复创建）
+    let audioInstance = null;
+
+    // 播放音频函数
+    function playAudio(audioUrl) {
+        // 拼接完整 URL（适配开发/生产环境）
+        const fullUrl = `${window.location.origin}${audioUrl}`;
+
+        // 如果已有音频实例，先暂停
+        if (audioInstance) {
+            audioInstance.pause();
+        }
+
+        // 创建新的 Audio 实例并播放
+        audioInstance = new Audio(fullUrl);
+        audioInstance.volume = 0.5;
+        audioInstance.play().catch(error => {
+            console.error("播放失败：", error);
+            alert("音频播放失败，请检查文件路径或网络！");
+        });
+    }
+    // 绑定按钮点击事件
+    document.getElementById('phonetic').addEventListener('click', function () {
+        const audioUrl = this.dataset.audioUrl;
+        playAudio(audioUrl);
+    });
+</script>
+
+{# 切换单词与输入检测处理 #}
+<script>
+    $(document).ready(function () {
+        // 状态变量
+        let isSpellingCorrect = false;
+        let isDefinitionCorrect = false;
+
+        // 聚焦到单词拼写输入框
+        $('#spelling-input').focus();
+
+        // 结束测试按钮点击事件
+        $('#end-test-btn').click(function () {
+            endTest();
+        });
+
+        // 切换下一个单词按钮点击事件
+        $('#next-word-btn').click(function () {
+            loadNextWord();
+        });
+
+        // 拼写输入框回车事件
+        $('#spelling-input').keypress(function (e) {
+            if (e.which == 13) { // 回车键
+                e.preventDefault();
+                checkSpelling();
+            }
+        });
+
+        // 释义输入框回车事件
+        $('#definition-input').keypress(function (e) {
+            if (e.which == 13) { // 回车键
+                e.preventDefault();
+                checkDefinition();
+            }
+        });
+
+        // 键盘快捷键
+        $(document).keydown(function (e) {
+            // 按1切换单词
+            if (e.which == 49) { // 1键
+                e.preventDefault();
+                loadNextWord();
+            }
+            // 按ESC键结束测试
+            else if (e.which == 27) { // ESC键
+                e.preventDefault();
+                $('#end-test-btn').click();
+            }
+        });
+
+        // 检查拼写函数
+        function checkSpelling() {
+            var spelling = $('#spelling-input').val().trim();
+
+            if (spelling === '') {
+                // alert('请输入单词拼写');
+                return;
+            }
+
+            // 清空之前的反馈
+            $('#spelling-feedback').removeClass('correct-feedback incorrect-feedback').text('');
+
+            // 模拟检查拼写
+            var correctSpelling = $('#word-spelling').text();
+            if (spelling.toLowerCase() === correctSpelling.toLowerCase()) {
+                $('#spelling-feedback').addClass('correct-feedback').text('✓ 拼写正确');
+                isSpellingCorrect = true;
+
+                // 如果拼写正确，自动聚焦到释义输入框
+                setTimeout(function () {
+                    $('#definition-input').focus();
+                }, 100); // 添加延迟确保反馈显示完成
+            } else {
+                $('#spelling-feedback').addClass('incorrect-feedback').text('✗✗ 拼写错误，请重试');
+                isSpellingCorrect = false;
+
+                // 清空输入框并重新聚焦
+                setTimeout(function () {
+                    $('#spelling-input').val('');
+                    $('#spelling-input').focus();
+                }, 100);
+            }
+        }
+
+        // 检查释义函数
+        function checkDefinition() {
+            var definition = $('#definition-input').val().trim();
+
+            if (definition === '') {
+                // alert('请输入单词释义');
+                return;
+            }
+
+            // 清空之前的反馈
+            $('#definition-feedback').removeClass('correct-feedback incorrect-feedback').text('');
+
+            // 模拟检查释义
+            var correctDefinition = $('#definition').text();
+            if (definition === correctDefinition) {
+                $('#definition-feedback').addClass('correct-feedback').text('✓ 释义正确');
+                isDefinitionCorrect = true;
+
+                // 如果释义也正确，检查拼写是否正确
+                if (isSpellingCorrect) {
+                    // 如果两个都正确，自动加载下一个单词
+                    loadNextWord();
+                } else {
+                    // 如果释义正确但拼写错误，提示用户先完成拼写
+                    $('#definition-feedback').text('✓ 释义正确，但请先完成拼写');
+                    setTimeout(function () {
+                        $('#spelling-input').focus();
+                    }, 100);
+                }
+            } else {
+                $('#definition-feedback').addClass('incorrect-feedback').text('✗✗ 释义错误，请重试');
+                isDefinitionCorrect = false;
+
+                // 清空输入框并重新聚焦
+                setTimeout(function () {
+                    $('#definition-input').val('');
+                    $('#definition-input').focus();
+                }, 100);
+            }
+        }
+
+        // 添加输入框的blur事件处理（针对移动设备）
+        $('#spelling-input').on('blur', function () {
+            // 如果输入框有内容但还未检查，自动检查
+            if ($(this).val().trim() !== '' && !isSpellingCorrect) {
+                setTimeout(function () {
+                    checkSpelling();
+                }, 300); // 延迟检查，避免与点击事件冲突
+            }
+        });
+
+        $('#definition-input').on('blur', function () {
+            // 如果输入框有内容但还未检查，自动检查
+            if ($(this).val().trim() !== '' && !isDefinitionCorrect) {
+                setTimeout(function () {
+                    checkDefinition();
+                }, 300);
+            }
+        });
+
+        // 修改输入框的focus事件，确保在移动设备上正确显示键盘
+        $('.writing-input').on('focus', function () {
+            // 确保输入框在视口中可见
+            setTimeout(function () {
+                $('html, body').animate({
+                    scrollTop: $(this).offset().top - 100
+                }, 300);
+            }.bind(this), 100);
+        });
+
+        // 加载下一个单词
+        function loadNextWord() {
+            // 重置状态
+            isSpellingCorrect = false;
+            isDefinitionCorrect = false;
+
+            // 清空输入框和反馈
+            $('#spelling-input').val('');
+            $('#definition-input').val('');
+            $('#spelling-feedback').removeClass('correct-feedback incorrect-feedback').text('');
+            $('#definition-feedback').removeClass('correct-feedback incorrect-feedback').text('');
+
+            // 后端获取单词信息
+            $.ajax(
+                {
+                    url: "/wordPractice/practice/getNextWord/",
+                    type: "post",
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 成功返回时
+                            $('#word-spelling').text(res.word_data.spelling);
+                            $('#phonetic').text(res.word_data.phonetic);
+                            $('#definition').text(res.word_data.meaning);
+                            $('#phonetic').attr('data-audio-url', res.word_data.audio)
+
+                            // 重新聚焦到拼写输入框
+                            $('#spelling-input').focus();
+
+                            // 更新统计数据
+                            updateStats();
+                        } else {
+                            // 判断练习是否结束
+                            if (res.end) {
+                                endTest();
+                            } else {
+                                // 显示错误信息
+                                alert("获取下一个单词时出现错误: " + res.error);
+                            }
+                        }
+                    }
+                }
+            )
+        }
+
+        // 加载当前单词
+        function loadCurrentWord() {
+            // 后台获取题目与注音数据
+            $.ajax(
+                {
+                    url: "/wordPractice/practice/getCurrentWord/",
+                    type: "post",
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 成功返回时
+                            $('#word-spelling').text(res.word_data.spelling);
+                            $('#phonetic').text(res.word_data.phonetic);
+                            $('#definition').text(res.word_data.meaning);
+                            $('#phonetic').attr('data-audio-url', res.word_data.audio)
+
+                            // 重新聚焦到拼写输入框
+                            $('#spelling-input').focus();
+
+                            // 更新统计数据
+                            updateStats();
+                        } else {
+                            // 显示错误信息
+                            alert("获取当前单词时出现错误: " + res.error);
+                        }
+                    }
+                }
+            )
+        }
+
+        // 更新统计数据
+        function updateStats() {
+            // 后端获取单词信息
+            $.ajax(
+                {
+                    url: "/wordPractice/practice/updateStats/",
+                    type: "post",
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 成功返回时
+                            // 更新数据
+                            $('#current-index').text(res.data.studied_count);
+                            $('#total-words').text(res.data.all_count);
+                        } else {
+                            // 返回失败时
+                            alert(res.error);
+                        }
+                    }
+                }
+            )
+        }
+
+        // 结束测试
+        function endTest() {
+            // 发送请求到后端
+            $.ajax(
+                {
+                    url: "/wordPractice/practice/endTest/",
+                    type: "post",
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 成功返回时
+                            // 直接跳转到结果页面
+                            window.location.href = "/wordPractice/select/";
+                        } else {
+                            // 显示错误信息
+                            alert("退出时出现错误: " + res.error);
+                        }
+                    }
+                }
+            )
+        }
+
+        // 初始加载
+        // 检查页面是否有可显示的单词
+        if ({{ request.session.practice_progress.current_word_id }} === -1) {
+            // 若页面没有可显示的单词,则立即切换下一个单词
+            loadNextWord();
+        } else {
+            // 若页面存在可显示的单词,则立即获取对应单词
+            loadCurrentWord();
+        }
+    });
+</script>
+</body>
+</html>

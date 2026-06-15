@@ -1,0 +1,549 @@
+{% extends 'block/layout.html' %}
+{% load static %}
+
+{% block title %}
+    背诵结算界面
+{% endblock %}
+
+{% block css %}
+    {#  页面css  #}
+    <style>
+        .account {
+            width: 70%;
+            border: 1px solid #000000;
+            border-radius: 5px;
+            box-shadow: 5px 5px 20px #aaa;
+
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 10px;
+            padding: 20px 40px;
+
+            background-color: #9acfea;
+        }
+
+        .account h2 {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .account h3 {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 1.4rem;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        /* 新增：PC端基础容器样式 */
+        .container {
+            width: 100%;
+            padding: 20px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+
+    {#  按钮css  #}
+    <style>
+        .list-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .list-item {
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-button {
+            width: 100%;
+            padding: 24px 30px;
+            background-color: white;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1;
+        }
+
+        .list-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            z-index: 2;
+        }
+
+        .button-content {
+            display: flex;
+            align-items: center;
+        }
+
+        .button-text {
+            flex: 1;
+        }
+
+        .button-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .show_panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.3s ease;
+            background-color: #f9f9f9;
+        }
+
+        .show_panel-content {
+            padding: 0 30px;
+            line-height: 1.7;
+            color: #555;
+        }
+
+        .show_panel.active {
+            max-height: 400px;
+            padding: 25px 0;
+        }
+
+        /* 响应式设计 - 增强手机竖屏适配 */
+        @media (max-width: 768px) {
+            /* 核心容器适配 */
+            .account {
+                width: 95% !important;
+                padding: 15px 10px !important;
+                margin-top: 5px !important;
+            }
+
+            .container {
+                padding: 10px !important;
+            }
+
+            .header h1 {
+                font-size: 2.2rem !important;
+            }
+
+            /* 按钮适配 */
+            .list-button {
+                padding: 18px 15px !important;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .button-title {
+                font-size: 1.3rem !important;
+                line-height: 1.4;
+                word-break: break-all; /* 单词换行 */
+            }
+
+            /* 面板内容适配 */
+            .show_panel-content {
+                padding: 0 15px !important;
+            }
+
+            .show_panel.active {
+                max-height: 500px; /* 竖屏增加面板高度 */
+                padding: 15px 0;
+            }
+
+            /* 饼图容器适配 */
+            #user_session_pie, [id$="pie"] {
+                height: 250px !important; /* 竖屏降低图表高度 */
+            }
+
+            .pagination>li {
+                flex: 1;
+                text-align: center;
+                margin: 2px 0;
+            }
+
+            .pagination>li>a, .pagination>li>span {
+                padding: 6px 8px;
+                font-size: 0.9rem;
+            }
+
+            /* 搜索框适配 */
+            div[style*="width: 300px"] {
+                width: 100% !important;
+                margin: 10px 0 !important;
+            }
+
+            .input-group {
+                width: 100% !important;
+            }
+
+            .input-group .form-control {
+                font-size: 0.9rem;
+                padding: 8px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            /* 手机竖屏极致适配 */
+            .account h2 {
+                font-size: 1.5rem;
+            }
+
+            .account h3 {
+                font-size: 1rem;
+                margin-bottom: 15px;
+            }
+
+            .button-content {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+            }
+
+            .button-title {
+                font-size: 1.1rem !important;
+            }
+
+            /* 饼图进一步适配 */
+            #user_session_pie, [id$="pie"] {
+                height: 200px !important;
+            }
+
+            /* 按钮内图标和文本排版 */
+            .button-title span {
+                display: inline-block;
+                margin-right: 5px;
+            }
+
+            /* 修复点击区域 */
+            .list-button {
+                cursor: pointer;
+                touch-action: manipulation; /* 优化移动端点击 */
+            }
+        }
+
+        /* 通用移动端优化 */
+        @media (orientation: portrait) {
+            /* 竖屏强制适配 */
+            html, body {
+                overflow-x: hidden; /* 禁止横向滚动 */
+            }
+
+            .account {
+                box-sizing: border-box;
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            }
+
+            /* 优化移动端触摸体验 */
+            .list-button {
+                -webkit-tap-highlight-color: transparent; /* 去除点击高亮 */
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="account">
+        <h2>会话测试信息</h2>
+        <h3>创建日期: {{ user_session.created_at }}</h3>
+        <div class="panel">
+            <div class="panel-content">
+                <div id="user_session_pie" style="width: 100%;height: 300px"></div>
+            </div>
+        </div>
+
+        {#    分页与搜索    #}
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin: 20px 0;">
+            <nav aria-label="Page navigation" style="flex: 1; margin-bottom: 10px;">
+                <ul class="pagination" style="margin: 0;">
+                    {{ page_string }}
+                </ul>
+            </nav>
+
+            <div style="width: 300px; margin-bottom: 10px;">
+                <form method="get">
+                    <div class="input-group">
+                        <input type="text" name="q" class="form-control" placeholder="通过单词拼写或释义搜索..."
+                               value="{{ search_data }}">
+                        <input type="hidden" name="id" value="{{ user_session.session_id }}">
+                        <span class="input-group-btn">
+                        <button class="btn btn-default" type="submit">
+                            <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+                        </button>
+                    </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {#  单词列表  #}
+        <div class="list-container">
+            {% for word in words_data %}
+                <div class="list-item">
+                    <button class="list-button" data-panel="{{ word.word_id }}">
+                        <div class="button-content">
+                            <div class="button-text">
+                                <div class="button-title">
+                                <span>{{ word.word_id }}、</span>
+                                <span class="glyphicon glyphicon-book"
+                                      aria-hidden="true"></span> {{ word.spelling }}
+                                    <span class="glyphicon glyphicon-bullhorn"
+                                          aria-hidden="true"></span> {{ word.phonetic }}
+                                    <span class="glyphicon glyphicon-edit"
+                                          aria-hidden="true"></span> {{ word.meaning }} /
+                                    {% if word.audio_us %}
+                                        <input type="button" value="美" class="btn btn-info"
+                                               id="playUsAudio{{ forloop.counter }}"
+                                               data-audio-url="/media/{{ word.audio_us }}">
+                                    {% endif %}
+                                    {% if word.audio_uk %}
+                                        <input type="button" value="英" class="btn btn-info"
+                                               id="playUkAudio{{ forloop.counter }}"
+                                               data-audio-url="/media/{{ word.audio_uk }}">
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </button>
+                    <div class="show_panel" id="{{ word.word_id }}">
+                        <div class="col-xs-6">
+                            <ul>
+                                {% for meaning in word.meanings %}
+                                    <li>
+                                        <strong style="font-size: 20px">
+                                            {{ meaning.pos_word }}({{ meaning.chinese_pos }}{{ meaning.pos_type }}):
+                                        </strong>
+                                        <span style="font-size: 20px">{{ meaning.definition }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="show_panel-content col-xs-6">
+                            <div class="panel">
+                                <div class="panel-content">
+                                    <div id="{{ word.word_id }}pie" style="width: 100%;height: 300px"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    {#  单词按钮效果  #}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const buttons = document.querySelectorAll('.list-button');
+            let activePanel = null;
+
+            buttons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const panelId = this.getAttribute('data-panel');
+                    const panel = document.getElementById(panelId);
+
+                    // 如果点击的是已激活的面板，则关闭它
+                    if (this.classList.contains('active')) {
+                        this.classList.remove('active');
+                        panel.classList.remove('active');
+                        activePanel = null;
+                    }
+                    // 否则，关闭当前活动面板，打开新面板
+                    else {
+                        // 关闭当前活动面板
+                        if (activePanel) {
+                            const activeButton = document.querySelector('.list-button.active');
+                            const activePanelEl = document.getElementById(activeButton.getAttribute('data-panel'));
+
+                            activeButton.classList.remove('active');
+                            activePanelEl.classList.remove('active');
+                        }
+
+                        // 打开新面板
+                        this.classList.add('active');
+                        panel.classList.add('active');
+                        activePanel = panelId;
+                    }
+                });
+
+                // 添加键盘支持
+                button.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.click();
+                    }
+                });
+            });
+        });
+    </script>
+
+    {#  播放单词音频  #}
+    <script>
+        // 全局变量存储 Audio 实例（避免重复创建）
+        let audioInstance = null;
+
+        // 播放音频函数
+        function playAudio(audioUrl) {
+            // 阻止事件冒泡，避免触发父元素的点击事件
+            event.stopPropagation();
+
+            // 拼接完整 URL（适配开发/生产环境）
+            const fullUrl = `${window.location.origin}${audioUrl}`;
+
+            // 如果已有音频实例，先暂停
+            if (audioInstance) {
+                audioInstance.pause();
+            }
+
+            // 创建新的 Audio 实例并播放
+            audioInstance = new Audio(fullUrl);
+            audioInstance.volume = 0.5;
+            audioInstance.play().catch(error => {
+                console.error("播放失败：", error);
+                alert("音频播放失败，请检查文件路径或网络！");
+            });
+        }
+
+        {% for word in words_data %}
+            // 绑定按钮点击事件
+            {% if word.audio_us %}
+                document.getElementById('playUsAudio{{ forloop.counter }}').addEventListener('click', function () {
+                    const audioUrl = this.dataset.audioUrl;
+                    playAudio(audioUrl);
+                });
+            {% endif %}
+
+            {% if word.audio_uk %}
+                document.getElementById('playUkAudio{{ forloop.counter }}').addEventListener('click', function () {
+                    const audioUrl = this.dataset.audioUrl;
+                    playAudio(audioUrl);
+                });
+            {% endif %}
+        {% endfor %}
+    </script>
+
+    <script src="{% static 'js/echarts.js' %}"></script>
+
+    {#  会话准确率饼图  #}
+    <script type="text/javascript">
+        $(function () {
+            initUserSessionPie();
+        })
+
+        // 初始化饼图
+        function initUserSessionPie() {
+            // 基于准备好的dom，初始化echarts实例
+            let myChart = echarts.init(document.getElementById('user_session_pie'));
+
+            // 初始化图表的配置项和数据
+            let option = {
+                title: {
+                    text: '会话单词准确率 - {{ user_session.str.rate }}',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item'
+                },
+                legend: {
+                    bottom: 0
+                },
+                series: [
+                    {
+                        name: '次数',
+                        type: 'pie',
+                        radius: '50%',
+                        data: [
+                            {{ user_session.str.wrong|safe }},
+                            {{ user_session.str.correct|safe }},
+                            {{ user_session.str.none|safe }},
+                        ], // 后台获取
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }
+                ]
+            };
+
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+            // 新增：适配窗口大小变化（移动端旋转/缩放）
+            window.addEventListener('resize', function() {
+                myChart.resize();
+            });
+        }
+    </script>
+
+    {#  会话单词准确率图  #}
+    <script type="text/javascript">
+        {% for data in words_data %}
+            $(function () {
+                init{{ data.word_id }}Pie();
+            })
+
+            // 初始化饼图
+            function init{{ data.word_id }}Pie() {
+                // 基于准备好的dom，初始化echarts实例
+                let myChart = echarts.init(document.getElementById('{{ data.word_id }}pie'));
+
+                // 初始化图表的配置项和数据
+                let option = {
+                    title: {
+                        text: '会话内单词准确率 - {{ data.rate }}',
+                        left: 'center'
+                    },
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    legend: {
+                        bottom: 0
+                    },
+                    series: [
+                        {
+                            name: '次数',
+                            type: 'pie',
+                            radius: '50%',
+                            data: [
+                                {{ data.session_wrong|safe }},
+                                {{ data.session_correct|safe }},
+                                {{ data.none|safe }},
+                            ], // 后台获取
+                            emphasis: {
+                                itemStyle: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                }
+                            }
+                        }
+                    ]
+                };
+
+                // 使用刚指定的配置项和数据显示图表。
+                myChart.setOption(option);
+                // 新增：适配窗口大小变化（移动端旋转/缩放）
+                window.addEventListener('resize', function() {
+                    myChart.resize();
+                });
+            }
+        {% endfor %}
+    </script>
+{% endblock %}

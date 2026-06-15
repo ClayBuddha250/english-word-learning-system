@@ -1,0 +1,258 @@
+{% extends 'block/layout.html' %}
+{% load static %}
+
+{% block title %}
+    注销账号 - 英语单词背诵
+{% endblock %}
+
+{% block css %}
+    <style>
+        .deactivate-container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .warning-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            color: white;
+            font-size: 40px;
+        }
+
+        .warning-title {
+            color: #e74c3c;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .warning-message {
+            color: #7f8c8d;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .warning-details {
+            background: #fff5f5;
+            border-left: 4px solid #ff6b6b;
+            padding: 15px;
+            margin: 25px 0;
+            text-align: left;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .warning-details ul {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+
+        .warning-details li {
+            padding: 5px 0;
+            color: #e74c3c;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .warning-details li:before {
+            content: "⚠";
+            position: absolute;
+            left: 0;
+            color: #ff6b6b;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-cancel:hover {
+            background: #7f8c8d;
+            text-decoration: none;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+        }
+
+        .btn-confirm {
+            flex: 1;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-confirm:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-confirm:active {
+            transform: translateY(0);
+        }
+
+        .confirmation-check {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .form-check-label {
+            color: #495057;
+            font-size: 14px;
+        }
+
+        @media (max-width: 576px) {
+            .deactivate-container {
+                margin: 20px 15px;
+                padding: 30px 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .warning-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="deactivate-container">
+        <div class="warning-icon">
+            <i class="glyphicon glyphicon-exclamation-sign"></i>
+        </div>
+
+        <h2 class="warning-title">确认注销账号</h2>
+
+        <p class="warning-message">
+            您正在执行一个不可逆的操作。注销后，您的所有数据将被永久删除且无法恢复。
+        </p>
+
+        <div class="warning-details">
+            <p style="margin-top: 0; color: #e74c3c; font-weight: 500;">此操作将删除：</p>
+            <ul>
+                <li>所有个人资料和账户信息</li>
+                <li>已保存的单词列表和进度</li>
+                <li>学习记录和统计</li>
+                <li>所有会话历史</li>
+            </ul>
+        </div>
+
+        <div class="confirmation-check">
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="confirmDelete" required>
+                <label class="form-check-label" for="confirmDelete">
+                    我了解此操作的严重性，确认永久删除我的账户和所有数据
+                </label>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="javascript:history.back()" class="btn-cancel">
+                取消
+            </a>
+            <button class="btn-confirm" id="deleteBtn" disabled>
+                确认注销
+            </button>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script>
+        $(document).ready(function () {
+            // 确认复选框状态变化
+            $('#confirmDelete').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#deleteBtn').prop('disabled', false);
+                } else {
+                    $('#deleteBtn').prop('disabled', true);
+                }
+            });
+
+            // 确认按钮点击事件
+            $('#deleteBtn').click(function (e) {
+                e.preventDefault();
+
+                if (!confirm('最后一次确认：您确定要永久注销账户吗？此操作无法撤销！')) {
+                    return;
+                }
+
+                // 向当前页面发送注销请求
+                $.ajax(
+                    {
+                        url: "/deactivate/",
+                        type: "POST",
+                        dataType: "JSON",
+                        success: function (res) {
+                            if (res.status) {
+                                // 注销成功
+                                alert('账户已成功注销!');
+                                window.location.href = '/login/';
+                            } else {
+                                // 注销失败
+                                alert(res.error);
+                            }
+                        }
+                    }
+                );
+            });
+
+            // 添加页面进入动画
+            // $('.deactivate-container').hide().fadeIn(400);
+        });
+    </script>
+{% endblock %}

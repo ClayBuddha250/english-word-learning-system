@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.min.css' %}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'img/android-chrome-512x512.png' %}">
+    <style>
+        /* 添加顶部内边距，防止内容被固定导航条遮挡 */
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* 根据导航条高度调整，Bootstrap默认约50px，这里稍微多一点 */
+            padding: 70px 20px 20px;
+        }
+
+        /* 响应式调整：在小屏幕设备上减少内边距 */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 60px;
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            /* 优化导航栏在小屏幕上的显示 */
+            .navbar-nav {
+                margin: 0;
+            }
+
+            .navbar-nav > li > a {
+                padding: 10px 15px;
+            }
+
+            /* 优化下拉菜单在小屏幕上的显示 */
+            .dropdown-menu {
+                position: static;
+                float: none;
+                width: auto;
+                margin-top: 0;
+                background-color: transparent;
+                border: none;
+                box-shadow: none;
+            }
+
+            .dropdown-menu > li > a {
+                padding: 10px 15px 10px 25px;
+                color: #777;
+            }
+
+            .dropdown-menu > li > a:hover {
+                background-color: #f5f5f5;
+            }
+
+            /* 优化导航栏折叠按钮 */
+            .navbar-toggle {
+                margin-right: 0;
+                padding: 9px 10px;
+            }
+
+            /* 优化导航栏品牌在小屏幕上的显示 */
+            .navbar-brand {
+                padding: 15px 10px;
+                font-size: 16px;
+            }
+
+            /* 优化容器在小屏幕上的显示 */
+            .container-fluid {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+        }
+    </style>
+    {% block css %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-default navbar-fixed-top">
+    <div class="container-fluid">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                    data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="/user_info/">英语单词背诵</a>
+        </div>
+
+
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+            <ul class="nav navbar-nav">
+                <li><a href="/wordList/list/">单词列表</a></li>
+                <li><a href="/userSession/list/">会话列表</a></li>
+                <li><a href="/wordPractice/select/">单词练习</a></li>
+                <li><a href="/wordStudy/select/">单词背诵</a></li>
+            </ul>
+            <ul class="nav navbar-nav navbar-right">
+                <li><a href="/wordList/list"></a></li>
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+                       aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/user_info/">个人信息</a></li>
+                        <li><a href="/logout/">退出登录</a></li>
+                        <li role="separator" class="divider"></li>
+                        <li><a href="/deactivate/" style="color: red;">注销账户</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div>
+    {% block content %}{% endblock %}
+</div>
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.min.js' %}"></script>
+{% block js %}{% endblock %}
+</body>
+</html>

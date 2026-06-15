@@ -1,0 +1,592 @@
+{% extends 'block/layout.html' %}
+{% load static %}
+{% block title %}会话查询{% endblock %}
+
+{% block css %}
+    <style>
+        body {
+            background-color: #7c7c7c;
+        }
+
+        h1 {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .account {
+            width: 80%;
+            border: 1px solid #000000;
+            border-radius: 5px;
+            box-shadow: 5px 5px 20px #aaa;
+
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 30px;
+            padding: 20px 40px;
+
+            background-color: #9acfea;
+        }
+
+        .bg2 {
+            background-color: #9acfea;
+        }
+
+        .list-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .list-item {
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-button {
+            width: 100%;
+            padding: 24px 30px;
+            background-color: white;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 1;
+        }
+
+        .list-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            z-index: 2;
+        }
+
+        .button-content {
+            display: flex;
+            align-items: center;
+        }
+
+        .button-text {
+            flex: 1;
+        }
+
+        .button-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .button-subtitle {
+            font-size: 1rem;
+            color: #7f8c8d;
+        }
+
+        .list-button.active .button-arrow {
+            transform: rotate(180deg);
+        }
+
+        .show_panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.3s ease;
+            background-color: #f9f9f9;
+        }
+
+        .show_panel-content {
+            padding: 0 30px;
+            line-height: 1.7;
+            color: #555;
+        }
+
+        .show_panel.active {
+            max-height: 400px;
+            padding: 25px 0;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .list-button {
+                padding: 20px;
+            }
+
+            .button-title {
+                font-size: 1.3rem;
+            }
+
+            .panel-content {
+                padding: 0 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .button-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+
+    <style>
+        /* 手机屏幕适配 */
+        @media (max-width: 768px) {
+            body {
+                padding: 60px 5px 10px;
+                background-color: #f8f9fa;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+                margin-top: 5px;
+                margin-bottom: 15px;
+                padding: 0 10px;
+            }
+
+            .account {
+                width: 100%;
+                margin-top: 10px;
+                padding: 15px;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            /* 分页与搜索布局优化 */
+            .account > div:first-child {
+                flex-direction: column;
+                align-items: stretch;
+                margin: 15px 0;
+            }
+
+            .account > div:first-child nav {
+                margin-bottom: 15px;
+                width: 100%;
+            }
+
+            .account > div:first-child nav ul.pagination {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .account > div:first-child nav ul.pagination li {
+                margin: 2px;
+            }
+
+            .account > div:first-child nav ul.pagination a {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            /* 搜索框优化 */
+            .account > div:first-child > div {
+                width: 100%;
+            }
+
+            .account > div:first-child form .input-group {
+                width: 100%;
+            }
+
+            .account > div:first-child form input[type="text"] {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+
+            /* 会话列表项优化 */
+            .list-container {
+                border-radius: 8px;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            }
+
+            .list-button {
+                padding: 16px 20px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .button-text {
+                width: 100%;
+            }
+
+            .button-title {
+                font-size: 1.1rem;
+                margin-bottom: 8px;
+                line-height: 1.4;
+            }
+
+            .button-title span.glyphicon {
+                font-size: 12px;
+                margin-right: 5px;
+            }
+
+            /* 按钮组优化 - 查看和删除按钮 */
+            .list-button .btn {
+                margin-top: 8px;
+                padding: 6px 10px;
+                font-size: 12px;
+                min-width: 80px;
+                margin-right: 5px;
+            }
+
+            /* 展开内容区域优化 */
+            .show_panel-content {
+                padding: 0 20px;
+            }
+
+            /* 饼图容器优化 */
+            #pie {
+                height: 200px;
+            }
+
+            /* 模态框优化 */
+            .modal-dialog {
+                margin: 10px;
+                width: calc(100% - 20px);
+            }
+
+            .modal-content {
+                padding: 15px;
+            }
+
+            .modal-header {
+                padding: 10px 15px;
+            }
+
+            .modal-title {
+                font-size: 1.2rem;
+            }
+
+            .modal-body {
+                padding: 15px 10px;
+            }
+
+            /* 删除确认对话框优化 */
+            .alert {
+                padding: 15px;
+                margin: 0;
+            }
+
+            .alert h4 {
+                font-size: 1.1rem;
+                margin-top: 0;
+            }
+
+            .alert p {
+                margin: 8px 0;
+                font-size: 14px;
+            }
+
+            .alert .btn {
+                min-width: 70px;
+                margin-left: 5px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <h1>会话查询</h1>
+    <div class="account bg2">
+        {#    分页与搜索    #}
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin: 20px 0;">
+            <nav aria-label="Page navigation" style="flex: 1; margin-bottom: 10px;">
+                <ul class="pagination" style="margin: 0;">
+                    {{ page_string }}
+                </ul>
+            </nav>
+
+            <div style="width: 300px; margin-bottom: 10px;">
+                <form method="get">
+                    <div class="input-group">
+                        <input type="text" name="q" class="form-control" placeholder="年-月-日 小时:分钟:秒"
+                               value="{{ search_data }}">
+                        <span class="input-group-btn">
+                        <button class="btn btn-default" type="submit">
+                            <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+                        </button>
+                    </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {#  会话列表  #}
+        <div class="list-container">
+            {% for session in session_list %}
+                <div class="list-item">
+                    <button class="list-button" data-panel="{{ session.session_id }}">
+                        <div class="button-content">
+                            <div class="button-text">
+                                <div class="button-title">
+                                    <span class="glyphicon glyphicon-th-list"
+                                          aria-hidden="true"></span> {{ session.created_at }}
+                                    <input type="button" value="查看会话具体信息"
+                                           class="btn btn-success checkSession"
+                                           session-id="{{ session.session_id }}">
+                                    <input type="button" value="删除会话"
+                                           class="btn btn-danger deleteSession"
+                                           delete-id="{{ session.session_id }}">
+                                </div>
+                            </div>
+                        </div>
+                    </button>
+                    <div class="show_panel" id="{{ session.session_id }}">
+                        <div class="show_panel-content">
+                            <div class="panel">
+                                <div class="panel-content">
+                                    <div id="{{ forloop.counter }}pie" style="width: 100%;height: 300px"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {#  删除对话框  #}
+    <div class="modal fade" id="deleteSessionBox" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="alert alert-danger alert-dismissible fade in" role="alert">
+                <h4>确定删除吗?</h4>
+                <p style="margin: 10px 0;">删除后无法恢复数据!</p>
+                <p style="text-align: right;">
+                    <button id="btnConfirmDelete" type="button" class="btn btn-danger" delete-id="none">确定</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">不了</button>
+                </p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    {#  单词按钮效果  #}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const buttons = document.querySelectorAll('.list-button');
+            let activePanel = null;
+
+            buttons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const panelId = this.getAttribute('data-panel');
+                    const panel = document.getElementById(panelId);
+
+                    // 如果点击的是已激活的面板，则关闭它
+                    if (this.classList.contains('active')) {
+                        this.classList.remove('active');
+                        panel.classList.remove('active');
+                        activePanel = null;
+                    }
+                    // 否则，关闭当前活动面板，打开新面板
+                    else {
+                        // 关闭当前活动面板
+                        if (activePanel) {
+                            const activeButton = document.querySelector('.list-button.active');
+                            const activePanelEl = document.getElementById(activeButton.getAttribute('data-panel'));
+
+                            activeButton.classList.remove('active');
+                            activePanelEl.classList.remove('active');
+                        }
+
+                        // 打开新面板
+                        this.classList.add('active');
+                        panel.classList.add('active');
+                        activePanel = panelId;
+                    }
+                });
+
+                // 添加键盘支持
+                button.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.click();
+                    }
+                });
+            });
+
+            // 初始展开第一个面板
+            //if (buttons.length > 0) {
+            //    buttons[0].click();
+            //}
+        });
+    </script>
+
+    {#  饼图效果  #}
+    <script src="{% static 'js/echarts.js' %}"></script>
+    <script type="text/javascript">
+        {% for data in session_list %}
+            $(function () {
+                init{{ forloop.counter }}Pie();
+            })
+
+            // 初始化饼图
+            function init{{ forloop.counter }}Pie() {
+                // 基于准备好的dom，初始化echarts实例
+                let myChart = echarts.init(document.getElementById('{{ forloop.counter }}pie'));
+
+                // 初始化图表的配置项和数据
+                let option = {
+                    title: {
+                        text: "",
+                        left: 'center'
+                    },
+                    tooltip: {
+                        trigger: 'item'
+                    },
+                    legend: {
+                        bottom: 0
+                    },
+                    series: [
+                        {
+                            name: '次数',
+                            type: 'pie',
+                            radius: '50%',
+                            data: [], // 后台获取
+                            emphasis: {
+                                itemStyle: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                }
+                            }
+                        }
+                    ]
+                };
+
+                // 根据数据填充option的data
+                if ({{data.total_correct}} + {{data.total_wrong}} > 0) {
+                    if ({{data.total_wrong}} > 0) {
+                        option.series[0].data.push({
+                            value: {{data.total_wrong}},
+                            name: '单词出现错误的次数',
+                            itemStyle: {color: '#F56C6C'}  // 红色表示错误
+                        });
+                    }
+                    if ({{data.total_correct}} > 0) {
+                        option.series[0].data.push({
+                            'value': {{data.total_correct}},
+                            'name': '正确单词的次数',
+                            'itemStyle': {color: '#91cc75'}  // 绿色表示正确
+                        });
+                    }
+
+                    // 根据数据填充option的title
+                    let total = {{data.total_correct}} + {{data.total_wrong}};
+                    let rate = total > 0 ? Math.round({{data.total_correct}} / total * 100) : 0;
+                    option.title.text = `会话单词准确率 - ${rate}%`;
+                } else {
+                    option.series[0].data.push({
+                        'value': 1,
+                        'name': '无数据',
+                        'itemStyle': {color: '#909399'}  // 灰色表示无数据
+                    });
+
+                    option.title.text = `会话单词准确率 - 无数据`;
+                }
+
+                // 使用刚指定的配置项和数据显示图表。
+                myChart.setOption(option);
+            }
+        {% endfor %}
+    </script>
+
+    {#  查看会话  #}
+    <script type="text/javascript">
+        $(
+            function () {
+                checkSessionEvent();
+            }
+        )
+
+        function checkSessionEvent() {
+            $(".checkSession").click(
+                function () {
+                    // 阻止事件冒泡，避免触发父元素的点击事件
+                    event.stopPropagation();
+
+                    // 跳转页面
+                    window.location.href = "/userSession/result/?id=" + $(this).attr("session-id");
+                }
+            );
+        }
+    </script>
+
+    {#  删除单词  #}
+    <script type="text/javascript">
+        $(
+            function () {
+                binBtnDeleteEvent();
+                btnConfirmDeleteEvent();
+            }
+        )
+
+        function binBtnDeleteEvent() {
+            $(".deleteSession").click(
+                function () {
+                    // 阻止事件冒泡，避免触发父元素的点击事件
+                    event.stopPropagation();
+
+                    // 修改警告框按钮delete-id属性
+                    $("#btnConfirmDelete").attr("delete-id", $(this).attr("delete-id"));
+
+                    // 弹出警告框
+                    $("#deleteSessionBox").modal('show');
+                }
+            );
+        }
+
+        function btnConfirmDeleteEvent() {
+            $("#btnConfirmDelete").click(
+                function () {
+                    // 点击确认删除按钮,将全局变量中设置的那个要删除ID发送到后台
+                    $.ajax(
+                        {
+                            url: "/userSession/delete/",
+                            type: "POST",
+                            data: {
+                                uid: $(this).attr("delete-id")
+                            },
+                            dataType: "JSON",
+                            success: function (res) {
+                                if (res.status) {
+                                    // 清理自身属性
+                                    $(this).attr("delete-id", "none");
+
+                                    // 关闭对话框
+                                    $("#deleteModal").modal('hide');
+
+                                    // 刷新页面
+                                    location.reload();
+                                } else {
+                                    // 删除失败
+                                    alert(res.error);
+                                }
+                            }
+                        }
+                    );
+                }
+            );
+        }
+    </script>
+{% endblock %}

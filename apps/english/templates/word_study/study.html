@@ -1,0 +1,806 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 新增移动端视口设置 -->
+    <title>单词背诵系统</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.min.css' %}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'img/android-chrome-512x512.png' %}">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 0;
+            position: relative; /* 为结束按钮提供定位参考 */
+        }
+
+        /* 结束测试按钮样式 */
+        .end-test-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 100;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .end-test-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 10px 40px;
+            text-align: center;
+            position: relative; /* 为结束按钮提供定位上下文 */
+        }
+
+        .header p {
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        .word-container {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .topic {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .phonetic {
+            font-size: 1.4rem;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-style: italic;
+
+            /* 新增按钮重置样式 */
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer; /* 可选：鼠标移上去显示手型 */
+            font-family: inherit; /* 继承字体 */
+            width: 100%; /* 宽度100%，和原div一致 */
+        }
+
+        .answer {
+            font-size: 1.8rem;
+            color: #27ae60;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 30px 0;
+            border-left: 5px solid #27ae60;
+            text-align: left;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column; /* 改为列布局 */
+            align-items: flex-start; /* 左对齐 */
+            justify-content: center; /* 垂直居中 */
+        }
+
+        .input-section {
+            padding: 0 40px 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .form-control {
+            height: 60px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            font-size: 1.1rem;
+            padding: 0 20px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 0.2rem rgba(75, 108, 183, 0.25);
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            height: 60px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            flex: 1;
+            margin: 0 8px;
+        }
+
+        .btn-wrong {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-wrong:hover {
+            background-color: #c0392b;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-right {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .btn-right:hover {
+            background-color: #27ae60;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-container {
+            margin-top: 20px;
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #e0e0e0;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            background-color: #2ecc71;
+            border-radius: 5px;
+        }
+
+        .hint {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        .key-hint {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .key {
+            display: inline-block;
+            background-color: #000000;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 2px 8px;
+            margin: 0 5px;
+            font-size: 0.8rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+
+        /* ============ 新增移动端竖屏适配样式 ============ */
+        @media screen and (max-width: 768px) {
+            /* 基础布局调整 */
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                max-width: 100%;
+                border-radius: 12px;
+                box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            }
+
+            /* 结束按钮适配 */
+            .end-test-btn {
+                padding: 10px 20px;
+                font-size: 0.8rem;
+                top: 10px;
+                right: 10px;
+            }
+
+            /* 头部区域适配 */
+            .header {
+                padding: 10px 20px;
+            }
+
+            .key-hint {
+                flex-wrap: wrap;
+                gap: 5px;
+                margin-top: 10px;
+                font-size: 0.8rem;
+            }
+
+            .key {
+                padding: 1px 6px;
+                font-size: 0.7rem;
+            }
+
+            /* 单词内容区域适配 */
+            .word-container {
+                padding: 20px 15px;
+            }
+
+            .topic {
+                font-size: 1.8rem;
+                margin-bottom: 8px;
+            }
+
+            .phonetic {
+                font-size: 1rem;
+                margin-bottom: 20px;
+            }
+
+            .answer {
+                font-size: 1.2rem;
+                padding: 15px;
+                margin: 20px 0;
+                min-height: 80px;
+            }
+
+            /* 输入区域适配 */
+            .input-section {
+                padding: 0 15px 20px;
+            }
+
+            .input-group {
+                margin-bottom: 20px;
+            }
+
+            .form-control {
+                height: 50px;
+                font-size: 1rem;
+                padding: 0 15px;
+            }
+
+            /* 按钮组适配 */
+            .button-group {
+                margin-bottom: 20px;
+                gap: 8px;
+            }
+
+            .btn {
+                height: 50px;
+                font-size: 1rem;
+                margin: 0 4px;
+                padding: 0 10px;
+            }
+
+            /* 统计区域适配 */
+            .stats-container {
+                padding: 15px 10px;
+                margin-top: 15px;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .stat-box {
+                flex: 1 1 calc(50% - 10px);
+                min-width: 120px;
+            }
+
+            .stat-value {
+                font-size: 1.8rem;
+            }
+
+            .stat-label {
+                font-size: 0.8rem;
+            }
+
+            .progress-container {
+                margin-top: 10px;
+            }
+
+            /* 提示文字适配 */
+            .hint {
+                font-size: 0.8rem;
+                margin-top: 15px;
+                padding: 0 10px;
+            }
+
+            /* 底部区域适配 */
+            .footer {
+                padding: 15px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* 小屏手机额外适配（375px以下） */
+        @media screen and (max-width: 375px) {
+            .topic {
+                font-size: 1.5rem;
+            }
+
+            .answer {
+                font-size: 1.1rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .btn {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 结束测试按钮 -->
+    <button class="end-test-btn" id="end-test-btn">结束测试</button>
+
+    <div class="header">
+        <div class="key-hint">
+            <span>快捷键：</span>
+            <span class="key">Enter</span> 提交答案
+            <span class="key">1</span> 错误
+            <span class="key">2</span> 正确
+        </div>
+        <p>请输入对应回答，按回车提交答案</p>
+    </div>
+
+    <div class="word-container">
+        <div class="topic">刷新中...</div>
+        <button class="phonetic" id="phonetic" data-audio-url="">刷新中...</button>
+
+        <div class="answer" id="answer-area" answer_word_id="-1">
+            输入答案后按回车键查看结果
+        </div>
+    </div>
+
+    <div class="input-section">
+        <div class="input-group">
+            <input type="text" class="form-control" id="answer-input" placeholder="填写单词释义，按回车键提交" autofocus>
+        </div>
+
+        <div class="button-group">
+            <button type="button" class="btn btn-wrong" id="wrong-btn">我记错了，下一个</button>
+            <button type="button" class="btn btn-right" id="right-btn">我记住了，下一个</button>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-value" id="study-count"></div>
+                <div class="stat-label">已背诵数量</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-value" id="all-count"></div>
+                <div class="stat-label">抽取单词范围</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-value" id="correct-rate"></div>
+                <div class="stat-label">正确率</div>
+                <div class="progress-container">
+                    <div class="progress">
+                        <div class="progress-bar" style="width: 0;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hint">
+            提示：输入单词释义后按回车键提交，系统会进行判断是否正确
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.min.js' %}"></script>
+
+<script>
+    // 函数定义
+    $(document).ready(function () {
+        // 聚焦到输入框
+        $('#answer-input').focus();
+
+        // 结束测试按钮点击事件
+        $('#end-test-btn').click(function () {
+            if (confirm('确定要结束测试吗？未完成的测试结束后不能再继续测试。测试结果会被记录')) {
+                endTest();
+            }
+        });
+
+        // 回车提交答案
+        $('#answer-input').keypress(function (e) {
+            if (e.which == 13) { // 回车键
+                e.preventDefault();
+                submitAnswer();
+            }
+        });
+
+        // 错误按钮点击事件
+        $('#wrong-btn').click(function () {
+            markAsWrong();
+        });
+
+        // 正确按钮点击事件
+        $('#right-btn').click(function () {
+            markAsRight();
+        });
+
+        // 键盘快捷键
+        $(document).keydown(function (e) {
+            // 按1标记为错误
+            if (e.which == 49) { // 1键
+                e.preventDefault();
+                markAsWrong();
+            }
+            // 按2标记为正确
+            else if (e.which == 50) { // 2键
+                e.preventDefault();
+                markAsRight();
+            }
+            // 按ESC键结束测试
+            else if (e.which == 27) { // ESC键
+                e.preventDefault();
+                $('#end-test-btn').click();
+            }
+        });
+
+        // 模拟提交答案函数
+        function submitAnswer() {
+            var userAnswer = $('#answer-input').val().trim();
+            if (userAnswer === '') {
+                alert('请输入答案');
+                return;
+            }
+
+            // 创建三行不同颜色的显示
+            var resultHtml =
+                '<div style="margin-bottom: 10px; color: #e74c3c;">' +
+                '  <strong>您输入的答案：</strong>' + userAnswer +
+                '</div>' +
+                '<div style="margin-bottom: 10px; color: #2c3e50;">' +
+                '  <strong id="answer_box"></strong>' +
+                '</div>' +
+                '<div style="color: #3498db;">' +
+                '  <strong id="sys_check"></strong>' +
+                '</div>';
+
+            $('#answer-area').html(resultHtml);
+            $('#answer-area').css({
+                'color': '#2c3e50',
+                'border-left-color': '#3498db'
+            });
+
+            // 后台获取答案数据
+            $.ajax(
+                {
+                    url: "/wordStudy/study/getAnswer/",
+                    type: "post",
+                    data: {
+                        word_id: $("#answer-area").attr("answer_word_id"),
+                        input: $('#answer-input').val(),
+                    },
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 显示答案
+                            $("#answer_box").text("正确答案：" + res.answer);
+                            $("#sys_check").text("系统判断：" + res.sys_check);
+
+                        } else {
+                            // 显示错误信息
+                            alert("获取答案时出现错误: " + res.error);
+                        }
+                    }
+                }
+            )
+
+            // 清空输入框
+            $('#answer-input').val('');
+
+            // 这里应该更新统计数据
+            // updateStats();
+        }
+
+        // 标记为错误
+        function markAsWrong() {
+            // 将当前单词标记为错误,增加背诵计数
+            $.ajax(
+                {
+                    url: "/wordStudy/study/markAs/",
+                    type: "post",
+                    data: {
+                        word_id: $("#answer-area").attr("answer_word_id"),
+                        as: "wrong",
+                    },
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 加载下一个单词
+                            loadNextWord();
+                        } else {
+                            // 显示错误信息
+                            alert("提交单词时出现错误: " + res.error);
+                        }
+                    }
+                }
+            )
+        }
+
+        // 标记为正确
+        function markAsRight() {
+            // 将当前单词标记为正确,增加背诵计数
+            $.ajax(
+                {
+                    url: "/wordStudy/study/markAs/",
+                    type: "post",
+                    data: {
+                        word_id: $("#answer-area").attr("answer_word_id"),
+                        as: "right",
+                    },
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 加载下一个单词
+                            loadNextWord();
+                        } else {
+                            // 显示错误信息
+                            alert("提交单词时出现错误: " + res.error);
+                        }
+                    }
+                }
+            )
+        }
+
+        // 加载下一个单词
+        function loadNextWord() {
+            // 初始化答案框
+            $('#answer-area').html('输入答案后按回车键查看结果');
+            $('#answer-area').css({
+                'color': '#27ae60',
+                'border-left-color': '#27ae60'
+            });
+
+            // 清空输入框
+            $('#answer-input').val('');
+            $('#answer-input').focus();
+
+            // 后台获取题目与注音数据
+            $.ajax(
+                {
+                    url: "/wordStudy/study/getNextWord/",
+                    type: "post",
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 显示标题与注音
+                            $(".topic").text(res.word_data.topic);
+                            $(".phonetic").text(res.word_data.phonetic);
+                            $("#phonetic").attr("data-audio-url",res.word_data.audio);
+
+                            // 设置答案标签
+                            $("#answer-area").attr("answer_word_id", res.word_data.word_id);
+
+                            // 更新统计数据
+                            updateStats();
+                        } else {
+                            // 判断练习是否结束
+                            if (res.end) {
+                                endTest();
+                            } else {
+                                // 显示错误信息
+                                alert("获取下一个单词时出现错误: " + res.error);
+                            }
+                        }
+                    }
+                }
+            )
+        }
+
+        // 加载当前单词
+        function loadCurrentWord() {
+            // 初始化答案框
+            $('#answer-area').html('输入答案后按回车键查看结果');
+            $('#answer-area').css({
+                'color': '#27ae60',
+                'border-left-color': '#27ae60'
+            });
+
+            // 清空输入框
+            $('#answer-input').val('');
+            $('#answer-input').focus();
+
+            // 后台获取题目与注音数据
+            $.ajax(
+                {
+                    url: "/wordStudy/study/getCurrentWord/",
+                    type: "post",
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 显示标题与注音
+                            $(".topic").text(res.word_data.topic);
+                            $(".phonetic").text(res.word_data.phonetic);
+                            $("#phonetic").attr("data-audio-url",res.word_data.audio);
+
+                            // 设置答案标签
+                            $("#answer-area").attr("answer_word_id", res.word_data.word_id);
+
+                            // 更新统计数据
+                            updateStats();
+                        } else {
+                            // 显示错误信息
+                            alert("获取当前单词时出现错误: " + res.error);
+                        }
+                    }
+                }
+            )
+        }
+
+        // 更新统计数据
+        function updateStats() {
+            // 后台已背诵单词与单词总数与准确率数据
+            $.ajax(
+                {
+                    url: "/wordStudy/study/updateStats/",
+                    type: "post",
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 更新数据
+                            $('#study-count').text(res.data.studied_count);
+                            $('#all-count').text(res.data.all_count);
+                            $('#correct-rate').text(res.data.rate);
+
+
+                            // 模拟随机正确率变化
+                            if (res.data.rate < 0) res.data.rate = 0;
+                            if (res.data.rate > 100) res.data.rate = 100;
+
+                            $('#correct-rate').text(res.data.rate + '%');
+                            $('.progress-bar').css('width', res.data.rate + '%');
+
+                        } else {
+                            // 显示错误信息
+                            alert("获取总数与准确率数据时出现错误: " + res.error);
+                        }
+                    }
+                }
+            )
+        }
+
+        // 退出测试
+        function endTest(){
+            // 保存用户测试数据
+            $.ajax(
+                {
+                    url: "/wordStudy/study/endTest/",
+                    type: "post",
+                    dataType: "JSON",
+                    success: function (res) {
+                        if (res.status) {
+                            // 直接跳转到结果页面
+                            window.location.href = "/userSession/result/?id=" + res.user_study_session;
+                        } else {
+                            // 显示错误信息
+                            alert("退出测试时出现错误: " + res.error);
+                        }
+                    }
+                }
+            )
+        }
+
+        // 初始加载设置答案面板样式
+        if ($('#answer-area').text().indexOf('输入答案') === -1) {
+            $('#answer-area').css({
+                'color': '#2c3e50',
+                'border-left-color': '#3498db'
+            });
+        }
+
+        // 检查页面是否有可显示的单词
+        if ({{ request.session.study_progress.current_word_id }} === -1) {
+            // 若页面没有可显示的单词,则立即切换下一个单词
+            loadNextWord();
+        } else {
+            // 若页面存在可显示的单词,则立即获取对应单词
+            loadCurrentWord();
+        }
+    });
+</script>
+
+{#  播放单词音频  #}
+<script>
+    // 全局变量存储 Audio 实例（避免重复创建）
+    let audioInstance = null;
+
+    // 播放音频函数
+    function playAudio(audioUrl) {
+        // 拼接完整 URL（适配开发/生产环境）
+        const fullUrl = `${window.location.origin}${audioUrl}`;
+
+        // 如果已有音频实例，先暂停
+        if (audioInstance) {
+            audioInstance.pause();
+        }
+
+        // 创建新的 Audio 实例并播放
+        audioInstance = new Audio(fullUrl);
+        audioInstance.volume = 0.5;
+        audioInstance.play().catch(error => {
+            console.error("播放失败：", error);
+            alert("音频播放失败，请检查文件路径或网络！");
+        });
+    }
+    // 绑定按钮点击事件
+    document.getElementById('phonetic').addEventListener('click', function () {
+        const audioUrl = this.dataset.audioUrl;
+        playAudio(audioUrl);
+    });
+</script>
+</body>
+</html>
